@@ -1,0 +1,10 @@
+{
+  "name": "keypulse-typing-test",
+  "version": "1.0.0",
+  "description": "Typing Speed Test Web Application",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx serve ."
+  }
+}

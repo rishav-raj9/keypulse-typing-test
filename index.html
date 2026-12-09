@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyPulse — Typing Speed Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="Start fresh test">
+        <span class="brand-mark" aria-hidden="true">kp</span>
+        <div class="brand-text">
+          <span class="brand-name">KeyPulse</span>
+          <span class="brand-tag">typing laboratory</span>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Application utilities">
+        <div class="pb-chip" id="header-pb" title="Personal Best for current mode">
+          <span class="pb-label">PB</span>
+          <span class="pb-value" id="header-pb-value">—</span>
+        </div>
+
+        <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" title="Toggle tactile keyclick sound">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line class="sound-mute-slash" x1="23" y1="9" x2="17" y2="15"></line>
+            <line class="sound-mute-slash" x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Sound</span>
+        </button>
+
+        <button class="icon-btn" id="history-btn" type="button" title="View recent test history">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span class="btn-label">History</span>
+        </button>
+
+        <div class="theme-picker">
+          <label class="sr-only" for="theme-select">Color theme</label>
+          <select id="theme-select" class="theme-select" title="Choose color theme">
+            <option value="obsidian">Obsidian Amber</option>
+            <option value="paper">Paper Ink</option>
+            <option value="nordic">Nordic Slate</option>
+            <option value="phosphor">Terminal Phosphor</option>
+          </select>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Mode & Modifier Toolbar -->
+    <section class="config-bar" id="config-bar" aria-label="Test configuration">
+      <div class="config-group" id="modifier-group">
+        <button class="cfg-btn toggle-btn" data-mod="punctuation" type="button" aria-pressed="false">
+          <span class="cfg-sym">@</span> punctuation
+        </button>
+        <button class="cfg-btn toggle-btn" data-mod="numbers" type="button" aria-pressed="false">
+          <span class="cfg-sym">#</span> numbers
+        </button>
+      </div>
+
+      <div class="config-divider" id="modifier-divider" aria-hidden="true"></div>
+
+      <div class="config-group" role="tablist" aria-label="Test mode">
+        <button class="cfg-btn active" data-mode="time" type="button" role="tab" aria-selected="true">time</button>
+        <button class="cfg-btn" data-mode="words" type="button" role="tab" aria-selected="false">words</button>
+        <button class="cfg-btn" data-mode="quote" type="button" role="tab" aria-selected="false">quote</button>
+        <button class="cfg-btn" data-mode="code" type="button" role="tab" aria-selected="false">code</button>
+      </div>
+
+      <div class="config-divider" id="submode-divider" aria-hidden="true"></div>
+
+      <div class="config-group" id="submode-group" aria-label="Mode options">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Main Content Stage -->
+    <main class="stage">
+      <!-- Active Typing View -->
+      <section class="typing-stage" id="typing-stage" aria-label="Typing area">
+        <div class="live-hud">
+          <div class="hud-primary" id="hud-counter">30</div>
+          <div class="hud-stats" id="hud-stats">
+            <span class="hud-pill"><strong id="live-wpm">0</strong> WPM</span>
+            <span class="hud-pill"><strong id="live-acc">100%</strong> ACC</span>
+          </div>
+          <div class="caps-warning hidden" id="caps-warning" role="status">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l8 8h-5v7H9v-7H4l8-8z"></path>
+              <line x1="9" y1="21" x2="15" y2="21"></line>
+            </svg>
+            CAPS LOCK
+          </div>
+        </div>
+
+        <div class="source-caption hidden" id="source-caption"></div>
+
+        <div class="typing-box" id="typing-box" tabindex="0">
+          <!-- Visually hidden input captures desktop, mobile & IME typing reliably -->
+          <input
+            id="hidden-input"
+            class="hidden-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Type the displayed words"
+          />
+
+          <div class="words-viewport" id="words-viewport">
+            <div class="caret" id="caret" aria-hidden="true"></div>
+            <div class="words-track" id="words-track"></div>
+          </div>
+
+          <div class="focus-overlay hidden" id="focus-overlay">
+            <span>Click here or press any key to focus</span>
+          </div>
+        </div>
+
+        <div class="stage-controls">
+          <button class="action-btn" id="restart-btn" type="button" title="Restart test (Tab + Enter or Esc)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Restart</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results View -->
+      <section class="results-stage hidden" id="results-stage" aria-label="Test results">
+        <div class="results-header">
+          <div class="results-mode-tag" id="res-mode-tag">time 30</div>
+          <div class="pb-badge hidden" id="res-pb-badge">New Personal Best</div>
+        </div>
+
+        <div class="results-grid">
+          <div class="results-hero">
+            <div class="hero-metric">
+              <span class="metric-label">WPM</span>
+              <span class="metric-value accent" id="res-wpm">0</span>
+            </div>
+            <div class="hero-metric">
+              <span class="metric-label">Accuracy</span>
+              <span class="metric-value" id="res-acc">100%</span>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="legend-item"><i class="dot wpm"></i> WPM</span>
+              <span class="legend-item"><i class="dot raw"></i> Raw</span>
+              <span class="legend-item"><i class="dot err"></i> Errors</span>
+            </div>
+            <div class="chart-container" id="perf-chart"></div>
+          </div>
+        </div>
+
+        <div class="results-secondary">
+          <div class="stat-tile">
+            <span class="metric-label">Raw WPM</span>
+            <span class="tile-val" id="res-raw">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">Consistency</span>
+            <span class="tile-val" id="res-consistency">100%</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">Characters</span>
+            <span class="tile-val chars-val" id="res-chars" title="correct / incorrect / extra / missed">0 / 0 / 0 / 0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">Time</span>
+            <span class="tile-val" id="res-time">0s</span>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button class="action-btn primary" id="next-test-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="5 12 19 12"></polyline>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+            <span>Next Test</span>
+          </button>
+          <button class="action-btn" id="repeat-test-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Repeat Same Text</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Shortcuts -->
+    <footer class="footer-hints">
+      <span><kbd>Tab</kbd> + <kbd>Enter</kbd> or <kbd>Esc</kbd> — restart test</span>
+      <span><kbd>Ctrl</kbd> + <kbd>Backspace</kbd> — delete word</span>
+    </footer>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop hidden" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="history-title">Recent Test History</h2>
+        <div class="modal-header-actions">
+          <button class="text-btn danger" id="clear-history-btn" type="button">Clear all</button>
+          <button class="icon-btn" id="close-history-btn" type="button" aria-label="Close history modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="history-list">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
